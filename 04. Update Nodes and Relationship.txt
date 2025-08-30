@@ -1,0 +1,91 @@
+// Initial Graph Setup
+
+
+CREATE (saurav:DataScientist {name: 'Saurav', born: 1987, nationality: 'Indian'}),
+       (vishal:ProductOwner  {name: 'Vishal', born: 1988, nationality: 'British'}),
+       (neha:HR {name: 'Neha', born: 1990, nationality: 'Indian'}),
+       (sean:Developer {name: 'Sean', born: 1979, nationality: 'Swedish'})
+
+
+// Update a Property of a Node
+
+MATCH (n:DataScientist {name: 'Saurav'})
+SET n.nationality = 'Canadian'
+RETURN n;
+
+
+//  Add a New Property to a Node
+
+MATCH (n:HR {name: 'Neha'})
+SET n.department = 'Human Resources'
+RETURN n;
+
+
+//  Rename a Property (Manually)
+
+
+MATCH (n:Developer {name: 'Sean'})
+SET n.experience = n.born
+REMOVE n.born
+RETURN n;
+
+
+// Create a Relationship (if not already created)
+
+
+MATCH (saurav:DataScientist {name: 'Saurav'}),
+      (vishal:ProductOwner {name: 'Vishal'})
+MERGE (saurav)-[:REPORTS_TO]->(vishal);
+
+
+
+// Update Relationship Properties
+
+MATCH (:DataScientist {name: 'Saurav'})-[r:REPORTS_TO]->(:ProductOwner {name: 'Vishal'})
+SET r.since = 2022
+RETURN r;
+
+
+// Update the Relationship Type (Workaround)
+
+
+MATCH (a:DataScientist {name: 'Saurav'})-[r:REPORTS_TO]->(b:ProductOwner {name: 'Vishal'})
+CREATE (a)-[newRel:MANAGES]->(b)
+SET newRel = r
+DELETE r;
+
+
+// Add Multiple Properties to a Node at Once
+
+MATCH (n:ProductOwner {name: 'Vishal'})
+SET n.level = 'Senior', n.department = 'Product'
+RETURN n;
+
+
+// Remove a Property from a Node
+
+MATCH (n:HR {name: 'Neha'})
+REMOVE n.department
+RETURN n;
+
+
+// Conditional Update
+
+MATCH (n:Developer {name: 'Sean'})
+WHERE n.nationality = 'Swedish'
+SET n.nationality = 'Finnish'
+RETURN n;
+
+
+// Use FOREACH to Update Based on Role
+
+
+UNWIND ['Saurav', 'Vishal', 'Neha'] AS personName
+MATCH (p {name: personName})
+SET p.status = 'Active';
+
+
+
+
+
+

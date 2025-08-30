@@ -1,0 +1,89 @@
+// Create the data 
+
+CREATE 
+  (saurav:DataScientist {name: 'Saurav', born: 1987, nationality: 'Indian', salary: 85000}),
+  (vishal:ProductOwner {name: 'Vishal', born: 1988, nationality: 'British', salary: 105000}),
+  (neha:HR {name: 'Neha', born: 1990, nationality: 'Indian', salary: 60000}),
+  (sean:Developer {name: 'Sean', born: 1979, nationality: 'Swedish', salary: 95000});
+
+
+//  define some relationship
+
+
+MATCH (saurav:DataScientist), (vishal:ProductOwner)
+CREATE (saurav)-[:REPORTS_TO]->(vishal);
+
+MATCH (sean:Developer), (vishal:ProductOwner)
+CREATE (sean)-[:COLLABORATES_WITH]->(vishal);
+
+
+// // Count All Nodes
+
+MATCH (n)
+RETURN COUNT(n) AS total_nodes;
+
+// COUNT by Role
+MATCH (p)
+RETURN labels(p)[0] AS Role, COUNT(p) AS count;
+
+
+// SUM – Total Salary
+
+MATCH (p)
+RETURN SUM(p.salary) AS total_salary;
+
+"This gives us the sum of all salaries in the graph."
+
+// Average Salary 
+
+MATCH (p)
+RETURN AVG(p.salary) AS average_salary;
+
+"Average salary across all roles."
+
+
+// Group by Nationality and Average Salary
+
+
+MATCH (p)
+RETURN p.nationality, COUNT(p) AS total_people, AVG(p.salary) AS avg_salary
+ORDER BY avg_salary DESC;
+
+
+// COLLECT – Group Values Into a List
+
+
+MATCH (p)
+RETURN p.nationality, COLLECT(p.name) AS people;
+
+"COLLECT gathers all names for each nationality into a list — very useful for grouping related nodes."
+
+
+// Using WITH for Intermediate Results
+
+MATCH (p)
+WHERE p.salary > 90000
+WITH labels(p)[0] AS Role, p
+RETURN Role, COUNT(p) AS count, AVG(p.salary) AS avg_salary;
+
+
+
+// Nested Aggregation with COLLECT
+
+
+MATCH (p)
+WITH p.nationality AS nationality, COLLECT(p.name) AS people
+RETURN nationality, people, SIZE(people) AS total_people;
+
+
+
+
+// Chaining WITH and RETURN
+
+
+MATCH (p)
+WITH p.salary AS salary
+WHERE salary > 90000
+RETURN COUNT(*) AS high_earners;
+
+

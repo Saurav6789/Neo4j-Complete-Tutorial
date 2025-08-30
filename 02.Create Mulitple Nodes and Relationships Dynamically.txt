@@ -1,0 +1,40 @@
+// Dynamic Nodes and Relationships
+
+
+UNWIND [
+  {name: "Alice", role: "Engineer", project: "NeoGraph", type: "Database"},
+  {name: "Bob", role: "Data Scientist", project: "SmartAI", type: "AI"},
+  {name: "Charlie", role: "Engineer", project: "NeoGraph", type: "Database"},
+  {name: "Alice", role: "Engineer", project: "SmartAI", type: "AI"}
+] AS row
+
+MERGE (p:Person {name: row.name})
+SET p.role = row.role
+
+MERGE (pr:Project {name: row.project})
+SET pr.type = row.type
+
+MERGE (p)-[:WORKS_ON]->(pr);
+
+
+//  Conditional Relationship with FOREACH + CASE
+
+
+UNWIND [
+  {name: "Alice", role: "Engineer", project: "NeoGraph", type: "Database"},
+  {name: "Bob", role: "Data Scientist", project: "SmartAI", type: "AI"}
+] AS row
+
+MERGE (p:Person {name: row.name})
+SET p.role = row.role
+
+MERGE (pr:Project {name: row.project})
+SET pr.type = row.type
+
+MERGE (p)-[:WORKS_ON]->(pr)
+
+FOREACH (_ IN CASE WHEN row.role = "Data Scientist" THEN [1] ELSE [] END |
+  MERGE (p)-[:LEADS]->(pr)
+);
+
+

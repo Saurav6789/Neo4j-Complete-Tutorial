@@ -1,0 +1,29 @@
+Returning the first 10 rows 
+
+
+LOAD CSV FROM "file:///soil_data.csv"
+AS ROW
+RETURN ROW LIMIT 10
+
+Columns names of the data 
+
+LOAD CSV WITH HEADERS FROM "file:///soil_data.csv" AS row  
+RETURN keys(row) LIMIT 1;
+
+
+Total rows in the CSV 
+
+LOAD CSV WITH HEADERS FROM "file:///soil_data.csv" AS row  
+RETURN COUNT(row) AS TotalRows;
+
+
+Total columns of the CSV 
+
+LOAD CSV WITH HEADERS FROM "file:///soil_data.csv" AS row  
+WITH keys(row) AS columns  
+RETURN size(columns) AS TotalColumns LIMIT 1;
+
+Max Value of elevation 
+
+LOAD CSV WITH HEADERS FROM "file:///soil_data.csv" AS row  
+RETURN MAX(toFloat(row.elevation)) AS MaxElevation;

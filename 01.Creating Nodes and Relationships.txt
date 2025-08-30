@@ -1,0 +1,23 @@
+CREATE (saurav:DataScientist {name: 'Saurav', born: 1987,nationality: 'Indian'}),
+       (vishal:ProductOwner  {name: 'Vishal', born: 1988,nationality: 'British'}),
+       (neha:HR {name: 'Neha', born: 1990,nationality: 'Indian'}),
+       (Sean:Developer {name: 'David', born: 1979, nationality: 'Swedish'})
+       
+
+
+To see the nodes 
+MATCH (n) RETURN n
+
+
+
+MATCH (saurav:DataScientist {name: 'Saurav'}),
+      (vishal:ProductOwner {name: 'Vishal'}),
+      (neha:HR {name: 'Neha'}),
+      (sean:Developer {name: 'David'})
+CREATE 
+  (saurav)-[:REPORTS_TO]->(vishal),
+  (neha)-[:SUPPORTS]->(saurav),
+  (sean)-[:COLLABORATES_WITH]->(saurav)
+
+
+MATCH (n) RETURN n

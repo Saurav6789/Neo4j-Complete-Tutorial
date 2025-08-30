@@ -1,0 +1,99 @@
+
+
+// Using WHERE for Filtering
+
+// Find all people born after 1985
+MATCH (p)
+WHERE p.born > 1985
+RETURN p.name, p.born;
+
+// Find all Indian employees
+MATCH (p)
+WHERE p.nationality = 'Indian'
+RETURN p.name, labels(p), p.nationality;
+
+
+//  Find all developers or HR
+
+MATCH (p)
+WHERE p:Developer OR p:HR
+RETURN p.name, labels(p);
+
+// Find people who do not report to anyone
+
+MATCH (p)
+WHERE NOT (p)-[:REPORTS_TO]->()
+RETURN p.name;
+
+
+//  Working with Properties and Labels
+
+// Get all ProductOwner nodes and their details
+MATCH (p:ProductOwner)
+RETURN p.name, p.born, p.nationality;
+
+
+// List all roles and nationalities
+
+MATCH (p)
+RETURN p.name, labels(p) AS Role, p.nationality;
+
+
+// Count how many people are in each role
+MATCH (p)
+RETURN labels(p)[0] AS Role, COUNT(p) AS PeopleCount;
+
+// Add a salary property to each person (for demo filtering)
+
+
+MATCH (p {name: 'Saurav'}) SET p.salary = 85000;
+MATCH (p {name: 'Vishal'}) SET p.salary = 105000;
+MATCH (p {name: 'Neha'})   SET p.salary = 60000;
+MATCH (p {name: 'Sean'})   SET p.salary = 95000;
+
+
+// filter by salary 
+
+
+MATCH (p)
+WHERE p.salary > 90000
+RETURN p.name, p.salary;
+
+
+// Sorting & Limiting Results
+
+
+//Sort people by salary in descending order
+
+MATCH (p)
+RETURN p.name, p.salary
+ORDER BY p.salary DESC;
+
+
+//  Show top 2 highest paid employees
+
+
+MATCH (p)
+RETURN p.name, p.salary
+ORDER BY p.salary DESC
+LIMIT 2;
+
+// Get youngest 2 people
+
+
+MATCH (p)
+RETURN p.name, p.born
+ORDER BY p.born DESC
+LIMIT 2;
+
+
+
+
+
+
+
+
+
+
+
+

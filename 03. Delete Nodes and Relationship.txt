@@ -1,0 +1,60 @@
+// create a sample dataset 
+
+CREATE (saurav:DataScientist {name: 'Saurav', born: 1987,nationality: 'Indian'}),
+       (vishal:ProductOwner  {name: 'Vishal', born: 1988,nationality: 'British'}),
+       (neha:HR {name: 'Neha', born: 1990,nationality: 'Indian'}),
+       (Sean:Developer {name: 'Sean', born: 1979, nationality: 'Swedish'})
+
+
+
+// Delete a Node Using DELETE
+
+MATCH (n:HR {name: 'Neha'})
+DELETE n;
+
+
+// Add Some Relationships
+
+MATCH (saurav:DataScientist {name: 'Saurav'}),
+      (vishal:ProductOwner {name: 'Vishal'}),
+      (sean:Developer {name: 'Sean'})
+CREATE 
+  (saurav)-[:REPORTS_TO]->(vishal),
+  (sean)-[:COLLABORATES_WITH]->(saurav)
+
+
+
+// Delete a Node and All Its Relationships Using DETACH DELETE
+
+
+MATCH (n:DataScientist {name: 'Saurav'})
+DETACH DELETE n;
+
+
+// Add a relationship ( Reconnect Sean and Vishal)
+
+
+MATCH (vishal:ProductOwner {name: 'Vishal'}),
+      (sean:Developer {name: 'Sean'})
+CREATE 
+  (sean)-[:COLLABORATES_WITH]->(vishal)
+
+
+
+// Detach a Relationship Only (Keep Both Nodes)
+
+
+MATCH (:Developer {name: 'Sean'})-[r:COLLABORATES_WITH]->(:ProductOwner {name: 'Vishal'})
+DELETE r;
+
+
+
+// Delete Everything – All Nodes & Relationships
+
+
+MATCH (n)
+DETACH DELETE n;
+
+
+
+
