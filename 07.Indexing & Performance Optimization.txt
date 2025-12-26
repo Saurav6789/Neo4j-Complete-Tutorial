@@ -1,0 +1,308 @@
+// Create the data 
+CREATE 
+  (saurav:DataScientist {name: 'Saurav', born: 1987, nationality: 'Indian', salary: 85000}),
+  (vishal:ProductOwner {name: 'Vishal', born: 1988, nationality: 'British', salary: 105000}),
+  (neha:HR {name: 'Neha', born: 1990, nationality: 'Indian', salary: 60000}),
+  (sean:Developer {name: 'Sean', born: 1979, nationality: 'Swedish', salary: 95000});
+
+// Define relationships
+MATCH (saurav:DataScientist), (vishal:ProductOwner)
+CREATE (saurav)-[:REPORTS_TO]->(vishal);
+
+MATCH (sean:Developer), (vishal:ProductOwner)
+CREATE (sean)-[:COLLABORATES_WITH]->(vishal);
+
+
+
+#Creating Indexes
+CREATE INDEX employee_name_index
+FOR (p:Person)
+ON (p.name);
+
+#Create indexes for each employee role
+
+CREATE INDEX ds_name_index
+FOR (d:DataScientist)
+ON (d.name);
+
+CREATE INDEX po_name_index
+FOR (p:ProductOwner)
+ON (p.name);
+
+CREATE INDEX hr_name_index
+FOR (h:HR)
+ON (h.name);
+
+CREATE INDEX dev_name_index
+FOR (d:Developer)
+ON (d.name);
+
+# Composite Index (Useful for filtering on two properties)
+CREATE INDEX emp_nationality_salary_index
+FOR (n:DataScientist)
+ON (n.nationality, n.salary);
+
+
+# show indexes 
+
+SHOW INDEXES;
+
+
+# BEFORE vs AFTER INDEX QUERIES
+
+#Before Index
+MATCH (n)
+WHERE n.name = 'Saurav'
+RETURN n;
+
+# After Index
+
+MATCH (d:DataScientist {name: 'Saurav'})
+RETURN d;
+
+
+# Before Index 
+
+MATCH (n:DataScientist)
+WHERE n.nationality = 'Indian' AND n.salary > 80000
+RETURN n;
+
+# After Index 
+
+MATCH (d:DataScientist)
+WHERE d.nationality = 'Indian' AND d.salary > 80000
+RETURN d;
+
+# Before Index ( who Saurav reports to)
+
+MATCH (n)-[:REPORTS_TO]->(manager)
+WHERE n.name = 'Saurav'
+RETURN manager;
+
+# After Index 
+MATCH (d:DataScientist {name: 'Saurav'})-[:REPORTS_TO]->(manager)
+RETURN manager;
+
+
+# Before Index 
+
+MATCH (n)
+WHERE n.salary > 90000
+RETURN n;
+
+# Add index on salary
+
+CREATE INDEX salary_index
+FOR (n:Developer)
+ON (n.salary);
+
+
+# After 
+
+MATCH (d:Developer)
+WHERE d.salary > 90000
+RETURN d;
+
+
+### CONSTRAINTS 
+
+# Drop the existing indexes
+
+DROP INDEX ds_name_index;
+DROP INDEX po_name_index;
+DROP INDEX hr_name_index;
+DROP INDEX dev_name_index;
+DROP INDEX emp_nationality_salary_index;
+DROP INDEX employee_name_index;
+DROP INDEX index_1b9dcc97;
+DROP INDEX index_460996c0;
+DROP INDEX salary_index
+
+
+# Creating Constraints
+
+CREATE CONSTRAINT unique_ds_name
+FOR (d:DataScientist)
+REQUIRE d.name IS UNIQUE;
+
+CREATE CONSTRAINT unique_po_name
+FOR (p:ProductOwner)
+REQUIRE p.name IS UNIQUE;
+
+CREATE CONSTRAINT unique_hr_name
+FOR (h:HR)
+REQUIRE h.name IS UNIQUE;
+
+CREATE CONSTRAINT unique_dev_name
+FOR (d:Developer)
+REQUIRE d.name IS UNIQUE;
+
+
+# show constraints
+
+show CONSTRAINTS
+
+
+# Constraints we created 
+
+## Duplication 
+# Valid insert 
+
+CREATE (:DataScientist {name: 'Rohit', salary: 88000});
+
+# Duplicate insert
+
+CREATE (:DataScientist {name: 'Saurav', salary: 92000});
+
+CREATE (:ProductOwner {name: 'Vishal', salary: 120000});
+
+CREATE (:HR {name: 'Neha', salary: 70000});
+
+CREATE (:Developer {name: 'Sean', salary: 99000});
+
+
+UNWIND [
+  {name: 'Saurav'},
+  {name: 'Saurav'}
+] AS row
+CREATE (:DataScientist {name: row.name});
+
+
+# Use MERGE instead of CREATE to avoid duplicates
+
+MERGE (d:DataScientist {name: 'Saurav'})
+SET d.salary = 90000;
+
+
+# ENFORCING REQUIRED PROPERTIES (Using EXISTS Constraints)
+
+# Constraint: ProductOwner must have salary
+
+CREATE CONSTRAINT po_must_have_salary
+FOR (p:ProductOwner)
+REQUIRE p.salary IS NOT NULL;
+
+
+# invalid 
+
+CREATE (:ProductOwner {name:'Karan'});
+
+// 1. Delete old relationships
+MATCH ()-[r:REPORTS_TO]-()
+DELETE r;
+
+// 2. Create constraint
+CREATE CONSTRAINT reports_to_must_have_since
+FOR ()-[r:REPORTS_TO]-()
+REQUIRE r.since IS NOT NULL;
+
+// 3. Add relationships WITH required field
+MATCH (saurav:DataScientist {name:'Saurav'}),
+      (vishal:ProductOwner {name:'Vishal'})
+CREATE (saurav)-[:REPORTS_TO {since:2020}]->(vishal);
+
+
+# Error for property enforcement
+CREATE (saurav)-[:REPORTS_TO]->(vishal);
+
+
+
+# Prevent Two Developers With the Same "employeeId"
+
+CREATE CONSTRAINT dev_id_unique
+FOR (d:Developer)
+REQUIRE d.employeeId IS UNIQUE;
+
+
+CREATE (:Developer {name: 'Vihaan', employeeId: 101});
+CREATE (:Developer {name: 'John', employeeId: 101});
+
+
+# Using EXPLAIN & PROFILE to Understand Query Plans
+
+EXPLAIN 
+MATCH (v:ProductOwner {name: 'Vishal'})
+RETURN v;
+
+#NodeByLabelScan
+
+EXPLAIN
+MATCH (d:Developer)
+WHERE d.salary > 90000
+RETURN d.name, d.salary;
+
+#NodeIndexSeek
+
+// Make sure index exists
+CREATE INDEX ds_name_index FOR (d:DataScientist) ON (d.name);
+
+EXPLAIN
+MATCH (d:DataScientist {name: 'Rohit'})
+RETURN d;
+
+# NodeUniqueIndexSeek
+
+// Make sure unique constraint exists
+CREATE CONSTRAINT unique_ds_name FOR (d:DataScientist) REQUIRE d.name IS UNIQUE;
+
+EXPLAIN
+MATCH (d:DataScientist {name: 'Saurav'})
+RETURN d;
+
+# Expand(All)
+
+EXPLAIN
+MATCH (d:DataScientist)-[:COLLABORATES_WITH]->(po:ProductOwner)
+RETURN d.name, po.name;
+
+
+# Filter Operator
+
+EXPLAIN
+MATCH (d:DataScientist)
+WHERE d.nationality = 'Indian' AND d.salary > 80000
+RETURN d.name, d.salary;
+
+
+# Muitlple operator
+
+EXPLAIN
+MATCH (s:DataScientist {name:'Saurav'})-[:REPORTS_TO]->(po:ProductOwner)
+WHERE po.salary > 100000
+RETURN s.name, po.name, po.salary;
+
+
+
+#PROFILE 
+
+# NodeUniqueIndexSeek
+PROFILE 
+MATCH (v:ProductOwner {name: 'Vishal'})
+RETURN v;
+
+
+# ExpandAll
+
+PROFILE
+MATCH (s:DataScientist {name:'Saurav'})-[:REPORTS_TO]->(manager)
+RETURN manager;
+
+
+# Filter
+
+PROFILE
+MATCH (d:DataScientist)
+WHERE d.salary > 80000
+RETURN d.name, d.salary;
+
+
+# All operator 
+
+PROFILE
+MATCH (d:DataScientist {name:'Saurav'})-[:REPORTS_TO]->(po:ProductOwner)
+WHERE po.salary > 100000
+RETURN d.name, po.name, po.salary;
+
+
+
+
