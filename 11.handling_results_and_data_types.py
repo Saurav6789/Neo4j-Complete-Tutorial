@@ -1,5 +1,4 @@
 from neo4j import GraphDatabase
-from datetime import date
 
 URI = "neo4j://localhost:7687"
 AUTH = ("neo4j", "saurav9786")
@@ -23,10 +22,10 @@ def seed_data(tx):
     """
     result = tx.run(
         query,
-        name="Alice",
+        name="Bruce",
         age=25,
         created_on="2026-07-09",
-        name2="Bob",
+        name2="Peter",
         age2=30,
         since=2024,
     )
