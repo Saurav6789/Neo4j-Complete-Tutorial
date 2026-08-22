@@ -73,8 +73,6 @@ def demo_pool_reuse(driver):
                 f"Session {i}: got {record['iteration']} "
                 f"(connection borrowed from pool, not newly opened)"
             )
-    # After this loop, the pool still holds up to max_connection_pool_size
-    # warm connections - closing the driver is what actually tears them down.
 
 
 if __name__ == "__main__":
@@ -86,10 +84,5 @@ if __name__ == "__main__":
         verify_and_describe(driver)
         demo_pool_reuse(driver)
     finally:
-        # Always close the DRIVER (not just sessions) when your application
-        # shuts down. This drains the pool and closes every underlying
-        # socket. Forgetting this is the #1 cause of "too many connections"
-        # errors on the server side during repeated script runs / hot-reload
-        # dev loops.
         driver.close()
         print("Driver closed - connection pool drained.")
