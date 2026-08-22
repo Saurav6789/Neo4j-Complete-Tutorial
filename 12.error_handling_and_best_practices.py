@@ -5,8 +5,8 @@ from neo4j.exceptions import (
     Neo4jError,
 )
 
-URI = "neo4j://localhost:7687"
-AUTH = ("neo4j", "your_password")
+URI = "neo4j://localhost:7686"
+AUTH = ("neo4j", "saurav9786")
 DATABASE = "neo4j"
 
 
