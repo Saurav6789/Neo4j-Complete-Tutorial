@@ -1,4 +1,4 @@
-from neo4j import GraphDatabase, TrustAll, TrustSystemCAs
+from neo4j import GraphDatabase
 from neo4j.exceptions import ServiceUnavailable, AuthError, ConfigurationError
 import logging
 
